@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,6 +22,19 @@ class Step2bReadyTest(unittest.TestCase):
         self.report_dir.mkdir()
         self.oracle_job = self.tmpdir / "jobs" / "oracle"
         self.nop_job = self.tmpdir / "jobs" / "nop"
+
+    def test_direct_script_entrypoint_resolves_package_imports(self) -> None:
+        repo_root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [sys.executable, str(repo_root / "scripts" / "step2b_ready.py"), "--help"],
+            cwd=repo_root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Verify Step 2b checksum", result.stdout)
 
     def _write_reports(self) -> None:
         for slug in ("actionability_check", "no_hidden_contracts", "obfuscation_lint"):

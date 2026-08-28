@@ -9,11 +9,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
-try:
+if __package__ in {None, ""}:  # pragma: no cover - direct script execution path
+    # When invoked as ``python3 scripts/step2b_ready.py``, Python puts the
+    # scripts directory on sys.path rather than the repository root.  Import
+    # the package after adding the root so harbor_gate's own ``scripts.*``
+    # import resolves as well.
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from scripts import harbor_gate, task_integrity
+else:
     from . import harbor_gate, task_integrity
-except ImportError:  # pragma: no cover - direct script execution path
-    import harbor_gate
-    import task_integrity
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
