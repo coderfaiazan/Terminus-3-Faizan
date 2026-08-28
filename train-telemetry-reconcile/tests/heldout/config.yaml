@@ -1,0 +1,13 @@
+dataset:
+  size: 4800
+lineages:
+  M1:
+    batch_size: 24
+  M2:
+    batch_size: 40
+  M3:
+    batch_size: 16
+run_lineage:
+  rq7-a1: M1
+  rk2-a1: M2
+  rx9-a1: M3

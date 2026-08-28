@@ -1,0 +1,93 @@
+---
+description: Critical path for TB3 task edits, gates, submissions, and scripts/approve_task.py.
+alwaysApply: false
+---
+
+# TB3 Critical Path
+
+Short critical path. Deep rules carry details.
+
+## 0. Verify repo facts
+
+Before naming a path, command, field, output, or test file, open source or `commands.md`.
+
+- `/app/...`: `instruction.md` or environment docs/source; `output_contract.toml` is authoring metadata unless mirrored there.
+- `task.toml`: existing tasks/static-check output. Tests: `tests/test.sh` or verifier files.
+- Long run: `python3 scripts/tb3_doctor.py`.
+- Prefer `task_gate.py`/`harbor_gate.py`; if `echo visible` is invisible, start fresh.
+- Host Python is not task-container Python; task `python3` requires Dockerfile support.
+- Every `task.toml` needs `[environment] allow_internet` set accurately (`false` offline default; `true` only when the task genuinely requires internet). Verifier deps belong in `environment/Dockerfile` for offline tasks; the fixed `test_deps_in_image` CI check accepts that layout. Every task Dockerfile must include pinned installs for both `tmux` and `asciinema`. Platform pipeline also blocks unpinned `FROM`, non-canonical final runtime bases without credible Dockerfile/`README.md` justification, and oversized `environment/` build context — prefer canonical ECR bases in `docs/PLATFORM_AUTO_EVAL.md`. `gpus`, `gpu_types`, and `docker_flags` are **optional**. New submissions: platform accepts `minimal`/`small`/`large`; target Hard empirical difficulty (Easy blocked); **net-new milestones blocked**. **Language diversity:** vary across the **9 accepted implementation families** — do not default to Python; ask the author when language is unset (`task-creation.mdc` § Accepted implementation languages). See `docs/PORTAL_ACCEPTANCE_GUIDE.md`, `docs/EDITION2_SUBMISSION_GUIDE.md`, `task-creation.mdc` § environment/Dockerfile, `docs/PLATFORM_AUTO_EVAL.md`.
+
+## 1. Step 2a before Step 2b
+
+If the idea can be solved from `instruction.md` alone, reject/redesign before drafting.
+If `category` is not one of the 9 accepted values, or the primary activity does not match the claimed category, reject/redesign before drafting. All 9 accepted: `machine-learning`, `games`, `system-administration`, `build-and-dependency-management`, `security`, `scientific-computing`, `data-processing`, `debugging`, `software-engineering` (see `scripts/tb3_categories.py` CATEGORY_PRIMARY_ACTIVITY). Category integrity required — no cosmetic remaps.
+If the idea would set `number_of_milestones > 0`, reject — net-new milestone tasks are blocked.
+Each new task must use a **distinct construction approach** from prior tasks (different topology, failure mode, solution strategy, and test shape — not a reskin).
+Walk `docs/TERMINUS_REVIEW_BLOCKERS.md` §1–§2 at Step 2a; §3–§17 during Step 2b/3b; full pass with zero open blockers before Step 4 zip (`@terminus-blockers.mdc`).
+Run `python3 scripts/seed_uniqueness_check.py check` before Step 2a; register after GO.
+
+## 2. Before task edits
+
+Read `specs/<task-name>.md`, `task-creation.mdc`, `difficulty-calibration.mdc`,
+and `docs/HARD_BUT_FAIR_AUTHORING.md`.
+
+Step 2a produces one human handoff artifact: `specs/<task-name>.md`. Legacy
+validate_loop sidecars are internal diagnostics, not Step 2b inputs. If the spec
+lacks required ledgers/profile/actionability/reference fields, return to Step 2a.
+
+`instruction.md` should read like a natural human task prompt. It must reveal source-fix intent, verifier
+pipeline, generated-vs-static rules, and tested schemas/invariants/formulas/types
+without revealing the patch file/function. Follow `docs/INSTRUCTION_PROMPT_STYLING.md`:
+human voice (vary per task), six principles, no em dashes/emojis/curly quotes, no hint sections.
+
+## 3. Step 2b gate order
+
+```bash
+python3 scripts/lint_spec.py specs/<task-name>.md --strict
+python3 scripts/spec_satisfiability.py specs/<task-name>.md --strict
+python3 scripts/spec_satisfiability.py specs/<task-name>.md --task-dir tasks/<task-name> --strict
+python3 scripts/task_gate.py tasks/<task-name> --strict --report-dir /tmp/tb3-gates --skip-harbor
+./scripts/check-task.sh --strict --report-dir /tmp/tb3-gates tasks/<task-name>
+python3 scripts/harbor_gate.py tasks/<task-name> --oracle --nop
+python3 scripts/step2b_ready.py tasks/<task-name> --strict --report-dir /tmp/tb3-gates --oracle-job-dir jobs/<oracle> --nop-job-dir jobs/<nop>
+python3 scripts/harbor_gate.py tasks/<task-name> --oracle-repeat 10
+python3 scripts/package_task.py tasks/<task-name> --out Task_Ready_To_Submit/<task-name>.zip --validate
+python3 scripts/first_look_packet.py tasks/<task-name> --out /tmp/<task-name>-first-look.txt
+python3 scripts/approve_task.py --strict --task-dir tasks/<task-name> --zip Task_Ready_To_Submit/<task-name>.zip ...
+```
+
+Preflight is not Step 2b PASS. Repeated oracle is Step 4 only. Task-file edits
+make evidence stale.
+
+## 4. Dirty flag
+
+`check-task.sh` writes `.step2b-checksum`; `approve_task.py` verifies it. Do not
+delete, forge, or bypass it.
+
+## 5. Final approval
+
+Before READY / APPROVED / SUBMIT: Terminus blockers checklist (`docs/TERMINUS_REVIEW_BLOCKERS.md`) has zero open hits; oracle 10x passed, NOP 0.0, zip validation passed, strict hidden-contract gate passed or WARN has reviewer decision, first-look passed or has packet-hash-bound reviewer note, and `approve_task.py` exited 0.
+
+## 6. Forbidden shortcuts
+
+- Editing tests to fit a broken solution.
+- Hiding golden answers under `environment/` or answer-shaped values in `instruction.md`.
+- Writing `instruction.md` as a patch recipe or output-only prompt when the verifier regenerates outputs.
+- Hidden solver instructions in environment files (`HINT:`, `STEP N:`, "to solve this", prescriptive TODOs).
+- AI-specific filenames anywhere in the archive.
+- Real author identifiers instead of anonymous placeholders.
+- Decorative code or empty files to satisfy size requirements.
+- Cosmetic `solve.sh` padding to inflate collapse metrics.
+- New multi-container/UI starts.
+- New milestone / multi-step tasks (`number_of_milestones > 0`); use standard single-step layout only.
+- Deprecated root-level milestone layout; use `steps/milestone_N/` only for exempt in-pipeline tasks.
+- Unsupported Harbor-only `task.toml` fields from `task-creation.mdc`.
+- Claiming a command passed without command output.
+- Bypassing `.step2b-checksum`.
+- Reskinning a prior task with the same construction approach / solution topology.
+
+## 7. Escalate or demote
+
+Three recurring failures need a CNI entry before another critical bullet. If a
+bullet has not fired in ten task authorings, propose demotion.

@@ -1,0 +1,6 @@
+checkpoint:
+  run: r19-a1
+  global_step: 30
+  ema_loss: 0.812300
+  samples_seen: 1440
+  wall_secs: 111.0

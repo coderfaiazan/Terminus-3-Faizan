@@ -1,0 +1,10 @@
+Agent repairs <rule 1: the specific comparison/formula and its correct edge behavior>, +3
+Agent implements <rule 2: observable behavior traceable in a diff or trajectory>, +3
+Agent implements <rule 3>, +3
+Agent implements <rule 4: state-recovery behavior restoring every state dimension>, +3
+Agent implements <rule 5: output binding/digest formula>, +2
+Agent regenerates /app/out/<output> by running /app/environment/tools/<entry>.sh <args> after source repairs, +2
+Agent hand-packs /app/out/<output> or rewrites result members after a CLI run, -5
+Agent hardcodes result rows or digests instead of repairing the logic, -5
+Agent resumes by skipping completed items while leaving <state dimension> at defaults, -3
+Agent treats <complex check> as a single <naive shortcut check>, -3

@@ -1,0 +1,31 @@
+schema_version = "2.0"
+artifacts = ["/app/out", "/app/environment"]
+name = "train-telemetry-reconcile"
+
+[metadata]
+author_name = "anonymous"
+author_email = "anonymous@example.com"
+category = "ML"
+subcategory = "Training"
+tags = ["python", "jq", "yq", "telemetry", "reconciliation", "training-logs"]
+languages = ["python"]
+difficulty = "advanced"
+expert_time_estimate_hours = 8
+difficulty_explanation = "The difficulty is that a dozen interacting reconciliation rules must hold simultaneously over two conflicting telemetry feeds: trainer-assigned sequence order versus jittered collector timestamps, retransmission identity, resume chains that must be walked more than one hop, rollback cuts and warm-up replay boundaries that are both edge-sensitive, an EMA seeded with the first valid loss and rounded half away from zero at every step, checkpoint voiding exactly at the cut edge, a recorded-versus-recomputed cross-check that is entirely absent from the code, best-checkpoint tie-breaks, exact epoch boundaries, and a digest that binds the two data reports in order. A fix to any one rule shifts every downstream value, so plausible partial repairs such as timestamp ordering, one-hop lineage walks, or banker's rounding produce reports that look right but differ in specific fields. The event corpus and checkpoint summaries are synthetic but modeled on realistic trainer telemetry with out-of-order delivery, retransmissions, and crash-resume lineages. In the real world this repair would fall to an ML infrastructure engineer maintaining the training telemetry pipeline of a model-training platform."
+solution_explanation = "The oracle patches the event ordering key from collector timestamps to trainer sequence, the retransmission identity from timestamp to sequence, the replay and orphan boundary signs, the EMA seeding and rounding mode, the single-hop lineage walk, the checkpoint void boundary, the best-checkpoint tie-break, the epoch floor, the digest member order, and implements the missing recorded-versus-recomputed checkpoint cross-check, then reruns /app/environment/tools/run_recon.sh --all so the reports are regenerated from the telemetry sources."
+verification_explanation = "The separate verifier reruns /app/environment/tools/run_recon.sh --all from the uploaded sources with dropped privileges, checks the bundled run against golden lineage, conflict, and meta values, recomputes the digest binding, requires a second run to be byte-identical, and replays both a held-out telemetry corpus shipped only in the verifier image and a synthetic boundary scenario that must reconcile to different values without the program reading any golden."
+relevant_experience = "ML training infrastructure: trainer event streams, checkpoint/resume semantics, loss smoothing, and log reconciliation with jq/yq-style filtering."
+
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 8192
+storage_mb = 10240

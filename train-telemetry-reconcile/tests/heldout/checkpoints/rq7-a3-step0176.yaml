@@ -1,0 +1,6 @@
+checkpoint:
+  run: rq7-a3
+  global_step: 176
+  ema_loss: 1.059518
+  samples_seen: 4224
+  wall_secs: 651.2

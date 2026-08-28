@@ -1,0 +1,6 @@
+checkpoint:
+  run: r11-a2
+  global_step: 45
+  ema_loss: 2.372790
+  samples_seen: 720
+  wall_secs: 166.5

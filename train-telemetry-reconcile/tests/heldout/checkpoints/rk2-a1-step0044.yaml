@@ -1,0 +1,6 @@
+checkpoint:
+  run: rk2-a1
+  global_step: 44
+  ema_loss: 1.050000
+  samples_seen: 1760
+  wall_secs: 162.8

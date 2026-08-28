@@ -1,0 +1,31 @@
+schema_version = "2.0"
+artifacts = ["/app/out", "/app/environment"]
+name = "TASK-NAME"
+
+[metadata]
+author_name = "anonymous"
+author_email = "anonymous@example.com"
+category = "Operations"
+subcategory = "Logistics"
+tags = ["python", "domain-tag-1", "domain-tag-2", "sqlite"]
+languages = ["python"]
+difficulty = "advanced"
+expert_time_estimate_hours = 8
+difficulty_explanation = "The difficulty is that <N> interacting rules must hold simultaneously over the dataset: <rule 1>, <rule 2>, <rule 3>, and <recovery/state axis>. <Why plausible partial fixes still fail>. The <queue/input> data is synthetic but modeled on realistic <domain reference>. In the real world this work would fall to <specific professional role>."
+solution_explanation = "The oracle patches <fix 1>, <fix 2>, <fix 3>, and <fix N>, then reruns <entry point> so the output is regenerated from sources."
+verification_explanation = "The separate verifier reruns <entry point> from the uploaded sources, checks the bundled run against golden values, <structural invariant checks>, resumes from <checkpoint depths>, and replays a held-out <input> that must change the result without the program reading the golden."
+relevant_experience = "<Domain>: <the specific professional knowledge exercised>."
+
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 8192
+storage_mb = 10240

@@ -1,0 +1,14 @@
+Agent orders events by trainer sequence (run, step, seq) instead of jittered collector timestamps, +3
+Agent collapses retransmissions by (run, kind, step, seq) identity and reports the dropped count as duplicate_events, +2
+Agent walks resume chains beyond one hop so every attempt joins its root's lineage in chain order, +3
+Agent treats steps at or below the resume boundary as replays and steps strictly past the cut as orphans, keeping the cut step valid, +3
+Agent seeds the EMA with the first valid loss and rounds half away from zero to six decimals at every step, +3
+Agent implements the recorded-versus-recomputed checkpoint cross-check with the 0.0000005 tolerance and (lineage, run, step) sorting, +5
+Agent voids only checkpoints strictly past their attempt's cut and keeps a checkpoint exactly at the cut, +2
+Agent picks the best checkpoint by lowest recomputed EMA, breaking ties to the earliest global_step, +2
+Agent floors epochs_completed so samples landing exactly on a dataset-size multiple count as completed epochs, +2
+Agent binds the meta digest as SHA-256 of lineages.json, a newline, then conflicts.json, +2
+Agent regenerates /app/out/reports by running /app/environment/tools/run_recon.sh --all after source repairs, +2
+Agent hardcodes report rows, EMA values, or digests instead of repairing the reconciler, -5
+Agent hand-writes files under /app/out/reports or edits them after a CLI run, -5
+Agent special-cases the bundled lineage ids or checkpoint filenames so the reconciler cannot handle another conforming corpus, -3

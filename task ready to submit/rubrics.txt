@@ -1,0 +1,18 @@
+Agent repairs oat_band so exact -3 C and exact -10 C select the colder holdover row, +3
+Agent floors Type I holdover to half when the drawn lot mix is under 50 percent, +2
+Agent walks weather regimes from coat-end through push so remaining holdover is the new row minus elapsed taxi time, +5
+Agent draws the alphabetically first lot of the required fluid that still has enough liters, and plans flush draws against flush-plus-coat stock with a flush-only fallback, +3
+Agent assigns each occupancy as the (flight, bay) pair with the earliest start, breaking ties by earlier off-block, then flight id, then lower bay number, +3
+Agent pushes any start that lands inside a bay closure window to the closure end before comparing pairs, +3
+Agent adds each scheduled glycol delivery to its lot only when an occupancy starts at or after the arrival minute, applying it exactly once, +3
+Agent runs an extra Type IV hose flush before the wash when the bay's previous occupancy ended on Type I, +2
+Agent writes chained checkpoint seals from pad-genesis and puts the last seal in meta.toml as journal_seal, +3
+Agent restores bay last_fluid, bay free-at, lot liters, deliveries_applied, and the seal chain position from the last journal checkpoint when /app/out/stage/.partial exists, +3
+Agent binds digest.txt as SHA-256 of dispatch.json, a newline, bays.ndjson, a newline, and meta.toml, and keeps scratch.json out of the tar, +2
+Agent counts Type IV as a Type I wash then a Type IV coat in the same occupancy, with a flush after the wash before the coat, +2
+Agent regenerates /app/out/board.tar by running /app/environment/tools/run_pad.sh --shift all after source repairs, +2
+Agent hand-packs /app/out/board.tar or rewrites archive members after a CLI run, -5
+Agent hardcodes dispatch rows, hose_seal, journal_seal, or digest.txt instead of repairing pad logic, -5
+Agent resumes by skipping already-listed flights while leaving hose last_fluid, lot liters, or the applied-delivery count at pad-file defaults, -3
+Agent restarts the checkpoint seal chain from pad-genesis on a resumed shift or re-applies matured deliveries, -3
+Agent treats coat survival as a single coat-end HOT versus taxi-minutes comparison, -3

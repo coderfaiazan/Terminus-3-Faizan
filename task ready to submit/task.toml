@@ -1,0 +1,31 @@
+schema_version = "2.0"
+artifacts = ["/app/out", "/app/environment"]
+name = "deice-holdover-pad"
+
+[metadata]
+author_name = "anonymous"
+author_email = "anonymous@example.com"
+category = "Operations"
+subcategory = "Logistics"
+tags = ["python", "deice", "holdover", "pad-dispatch", "sqlite", "inventory"]
+languages = ["python"]
+difficulty = "advanced"
+expert_time_estimate_hours = 9
+difficulty_explanation = "The difficulty is that many interacting pad-desk rules must hold simultaneously over a 12-flight shift: colder OAT band edges, Type I mix halving, two-step Type IV with an extra hose flush after a Type I bay, flush draws planned against flush-plus-coat stock, lot picks by remaining liters, bay closure windows that push starts, glycol deliveries that mature only when an occupancy starts at or after the arrival minute, earliest-start assignment with three-level tie-breaks the queue repeatedly exercises, and holdover killed by a weather step during taxi. Recovery is a second correctness axis: hose state, lot liters, the applied-delivery count, and the chained checkpoint seal must all be restored so a resumed board matches a clean one, while a plausible coat-end HOT check still releases the mid-taxi victims and a resume that re-applies deliveries or restarts the seal chain fails even though the flight list looks right. The queue, weather, and pad data are synthetic but modeled on realistic SAE-style holdover tables and deice pad operations. In the real world this repair would fall to an airport winter-operations engineer or deice pad dispatcher maintaining the pad desk software."
+solution_explanation = "The oracle patches oat-band comparison, Type I mix halving, taxi-window weather walk, delivery stock counted up front instead of maturing at occupancy start, lot pick that refuses short inventory, closure-aware windowed starts, earliest-start assignment with off-block/flight-id/bay tie-breaks, I-to-IV pre-flush, checkpoint restore of last_fluid, liters, deliveries_applied and the seal chain, the chained checkpoint seal plus journal_seal in meta, digest member order, and partial-stage resume, then reruns the shift CLI so the board is regenerated from sources."
+verification_explanation = "The separate verifier reruns /app/environment/tools/run_pad.sh --shift all from the uploaded sources, checks the bundled shift against golden dispatch/occupancy/meta/digest values, recomputes the checkpoint seal chain from journal contents, resumes from two journal depths (one before and one after deliveries mature) requiring byte-equal boards and an equal journal_seal, and replays a held-out weather file plus a freezing-drizzle band-edge scenario that must change releases without the program reading the golden."
+relevant_experience = "Airport winter operations: deice pad occupancy, SAE-style holdover tables, Type I/IV two-step, hose contamination flushes, and glycol lot accounting."
+
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 7200
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 8192
+storage_mb = 10240

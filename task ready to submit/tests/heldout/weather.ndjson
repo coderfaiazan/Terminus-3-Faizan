@@ -1,0 +1,3 @@
+{"from_min": 0, "to_min": 30, "oat_c": -2.0, "precip": "frost"}
+{"from_min": 30, "to_min": 80, "oat_c": -2.5, "precip": "snow_light"}
+{"from_min": 80, "to_min": 200, "oat_c": -4.0, "precip": "frost"}

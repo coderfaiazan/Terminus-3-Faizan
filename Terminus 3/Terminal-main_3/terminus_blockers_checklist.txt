@@ -1,0 +1,20 @@
+TERMINUS TASK REVIEW BLOCKERS CHECKLIST
+
+Canonical copies (kept in sync):
+- docs/TERMINUS_REVIEW_BLOCKERS.md
+- docs/INSTRUCTION_PROMPT_STYLING.md (instruction.md voice + sufficiency; six principles; no em dashes/emojis/hints; no "norms live in docs/" offloads)
+- prompt_review_task/instruction_sufficiency.md (recovery when platform task_instruction_sufficiency fails)
+Cursor rules: .cursor/rules/terminus-blockers.mdc, .cursor/rules/instruction-prompt-styling.mdc
+
+Use that document when creating, revising, or reviewing tasks before zip packaging.
+Any blocker hit → Needs Revision unless a platform/static check explicitly allows it.
+
+Quick workflow:
+- Step 2a: sections 1–2, 14
+- Step 2b: sections 3–7, 9, 12–14, 17 while drafting
+- Step 3b: full checklist (especially 8–11, 15–16)
+- Step 4: zero open blockers before package_task --validate
+- Step 5: section 11 (rubric)
+
+See docs/TERMINUS_REVIEW_BLOCKERS.md for the full checklist, canonical base images,
+test.sh footer patterns, agent-facing vocabulary ban, and review output format.

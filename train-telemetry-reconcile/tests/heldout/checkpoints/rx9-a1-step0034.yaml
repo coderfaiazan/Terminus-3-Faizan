@@ -1,0 +1,6 @@
+checkpoint:
+  run: rx9-a1
+  global_step: 34
+  ema_loss: 1.111111
+  samples_seen: 544
+  wall_secs: 125.8

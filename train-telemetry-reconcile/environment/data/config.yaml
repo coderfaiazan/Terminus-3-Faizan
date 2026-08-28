@@ -1,0 +1,13 @@
+dataset:
+  size: 4800
+lineages:
+  L1:
+    batch_size: 32
+  L2:
+    batch_size: 16
+  L3:
+    batch_size: 48
+run_lineage:
+  r03-a1: L1
+  r11-a1: L2
+  r19-a1: L3

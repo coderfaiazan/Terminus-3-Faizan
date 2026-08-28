@@ -1,0 +1,88 @@
+---
+description: Terminus portal review blockers — mandatory checklist before task construction, revision, and zip packaging. Pull when creating or revising tasks and before package_task --validate.
+globs:
+  - "tasks/*/instruction.md"
+  - "tasks/*/task.toml"
+  - "tasks/*/environment/**"
+  - "tasks/*/tests/**"
+  - "tasks/*/solution/**"
+  - "tasks/*/steps/**"
+  - "specs/*.md"
+alwaysApply: false
+---
+
+# Terminus Review Blockers
+
+**Authoritative checklist:** `docs/TERMINUS_REVIEW_BLOCKERS.md`
+
+Any hit → **Needs Revision** unless a platform/static check explicitly allows it.
+Do not package or claim READY/APPROVED while a blocker remains open.
+
+## When to run
+
+| Step | Action |
+|------|--------|
+| **2a** | Reject ideas that would hit §1 (category not one of 9 / integrity fail) or §2 (trivial/easy-only difficulty). |
+| **2b** | Apply construction blockers while drafting (§3–§7, §9, §12–§14, §17). |
+| **3b** | Full paper-review pass; record open blockers as Hard FAIL. |
+| **4 pre-zip** | Re-walk full checklist; **zero open blockers** before `package_task --validate`. |
+| **5** | Rubric-only pass (§11). |
+
+## Construction priorities (Step 2b)
+
+While writing files, actively prevent:
+
+1. **§1** — `category` must be one of the 9 accepted values (`machine-learning`, `games`, `system-administration`, `build-and-dependency-management`, `security`, `scientific-computing`, `data-processing`, `debugging`, `software-engineering`); primary activity must match claimed category (see `scripts/tb3_categories.py` CATEGORY_PRIMARY_ACTIVITY); no cosmetic remaps; net-new milestones blocked (`number_of_milestones = 0`).
+2. **§3** — Every `FROM` digest-pinned; final runtime base canonical ECR or credibly justified.
+3. **§5** — `[environment] allow_internet` matches need (`false` default; `true` only if genuinely required); for offline tasks bake deps in Dockerfile; no runtime installs in `test.sh` when offline.
+4. **§6** — Exact accepted `test.sh` reward footer (`-rA`, `reward.txt` 0 then 1/0); footer at end of file.
+5. **§7** — No verifier/grader/pytest/hidden-test/platform vocabulary in agent-facing surfaces.
+6. **§8–§9** — Behavior-based tests; no source grep/ablation; spec documents every tested formula/edge case.
+7. **§13** — No `COPY tests/` or `COPY solution/`; `.dockerignore` when context is non-trivial.
+8. **§14** — Complete public contract **inline** in `instruction.md` (paths, CLI, schema, formulas, floors/tolerances, digests, tie-breaks, invalid-input, resume rules). Do not offload normative rules to `environment/docs/` pointers (platform `task_instruction_sufficiency`). Follow `docs/INSTRUCTION_PROMPT_STYLING.md`: sufficiency beats paragraph quota; human voice; no em dashes/emojis/curly quotes; no hint sections; no spec-file loopholes. Recovery: `prompt_review_task/instruction_sufficiency.md`.
+
+## Pre-zip gate (Step 4 — mandatory)
+
+Before `python3 scripts/package_task.py … --validate`:
+
+```bash
+python3 scripts/run_static_checks.py --task-dir tasks/<task-name> --version edition_2
+python3 scripts/task_runtime_deps.py tasks/<task-name> --strict
+```
+
+Then walk `docs/TERMINUS_REVIEW_BLOCKERS.md` sections 1–17. Fix every blocker.
+Cross-check with `@review-and-submit.mdc` and local gates (`collapse_check`, oracle/NOP).
+
+## Agent-facing vocabulary ban (§7)
+
+Never in `instruction.md`, milestone instructions, or `environment/` docs visible to the agent:
+
+`verifier`, `grader`, `grading`, `hidden tests`, `pytest`, `CTRF`, `/logs`, `reward.txt`, `tests/test.sh`, `oracle`, `solution`, `reference solution`, bench/platform mechanics, fixture ids tied to hidden scenarios, internal test strategy.
+
+Use normal public contract language instead.
+
+## Instruction styling + sufficiency
+
+See `docs/INSTRUCTION_PROMPT_STYLING.md` / `@instruction-prompt-styling.mdc`. Vary voice per task. Ban em dashes, en-dash punctuation, emojis, curly quotes, detection-guidance sections, and environment spec loopholes.
+
+**Sufficiency Hard FAIL:** "floors/objective/seal/schema live in `/app/environment/docs/…`" (or "defined in the policy doc") as the only home for tested norms. Inline those rules in `instruction.md`; env docs may elaborate afterward. Run `spec_gap_detector.py --strict`. Recovery playbook: `prompt_review_task/instruction_sufficiency.md`.
+
+## test.sh footer (§6)
+
+Accepted tail — pattern 2 preferred:
+
+```bash
+pytest --ctrf /logs/verifier/ctrf.json /tests/test_outputs.py -rA
+rc=$?
+if [ "$rc" -eq 0 ]; then
+    echo 1 > /logs/verifier/reward.txt
+else
+    echo 0 > /logs/verifier/reward.txt
+fi
+```
+
+No commands after `fi`. No `exit "$rc"` as a substitute for a wrong footer shape.
+
+## Review output (§19)
+
+When simulating Terminus review, use the Accept / Needs Revision format in `docs/TERMINUS_REVIEW_BLOCKERS.md` §19.

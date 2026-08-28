@@ -1,0 +1,38 @@
+bays = 2
+flush_min = 6
+flush_liters = 40
+
+[lot.A]
+fluid = "I"
+mix_pct = 55
+liters = 250
+
+[lot.B]
+fluid = "IV"
+mix_pct = 100
+liters = 200
+
+[lot.C]
+fluid = "I"
+mix_pct = 30
+liters = 500
+
+[lot.E]
+fluid = "IV"
+mix_pct = 100
+liters = 800
+
+[[closure]]
+bay = 1
+from_min = 23
+to_min = 41
+
+[[delivery]]
+lot = "A"
+at_min = 45
+liters = 120
+
+[[delivery]]
+lot = "B"
+at_min = 60
+liters = 200

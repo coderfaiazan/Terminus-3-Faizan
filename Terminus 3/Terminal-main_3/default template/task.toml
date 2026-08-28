@@ -1,0 +1,28 @@
+name = "your-task-name"
+category = "Software"
+subcategory = "Systems"
+tags = ["example", "starter", "terminus-3"]
+languages = ["bash"]
+difficulty = "core"
+expert_time_estimate_hours = 1.0
+author_name = "anonymous"
+author_email = "anonymous"
+difficulty_explanation = "Describe the core crux an agent has to get right."
+solution_explanation = "Describe how the oracle solves the task."
+verification_explanation = "Describe how the verifier decides success from declared artifacts."
+relevant_experience = "Describe the background that qualifies you to author this task."
+artifacts = ["/app/hello.txt"]
+
+[verifier]
+timeout_sec = 1800
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 3600
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 8192
+storage_mb = 10240

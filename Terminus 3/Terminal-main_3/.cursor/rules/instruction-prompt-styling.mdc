@@ -1,0 +1,59 @@
+---
+description: Terminus Edition 2 instruction.md voice and styling — human-centric prompts, six principles, sufficiency over brevity, no LLM tells (em dashes, decorative unicode). Pull when writing or reviewing instruction.md or milestone instructions.
+globs:
+  - "tasks/*/instruction.md"
+  - "tasks/*/steps/milestone_*/instruction.md"
+  - "specs/*.md"
+alwaysApply: false
+---
+
+# Instruction Prompt Styling
+
+**Full guide:** `docs/INSTRUCTION_PROMPT_STYLING.md`
+
+**Sufficiency recovery:** `prompt_review_task/instruction_sufficiency.md`
+
+## Six principles
+
+1. **Concise** — Prefer 1 sentence to 3 paragraphs; minimal markdown; no emojis. **Sufficiency beats paragraph quota** — keep tested schemas/formulas/floors inline even if the prompt runs longer. Length WARN OK; `task_instruction_sufficiency` FAIL not OK.
+2. **Well specified** — clear goal; every tested formula, schema field, tolerance/floor, digest rule, and invalid-input behavior appears **in `instruction.md` itself**.
+3. **Interesting** — real-world value.
+4. **No hints** — what, not how; no stepwise solve or detection guides. Schemas/formulas/floors are requirements (what), not patch recipes (how).
+5. **Unique** — non-trivial vs TB2/TB3/Edition 1.
+6. **Absolute paths** — `/app/...`; no canary strings.
+
+## Voice
+
+Write like a engineer prompting Cursor or Claude Code. **Vary style task to task** (terse, casual, short Requirements block). Do not LLM-generate; avoid GPT-style verbose polite prose.
+
+Give requirements, not patch recipes. Environment contract docs may **elaborate** examples; they must **not** be the only home for verifier-asserted rules.
+
+## Hard FAIL offloads
+
+Do not use these as the sole statement of normative rules:
+
+- "Floors / objective / seal / schema live in `/app/environment/docs/…`"
+- "Exact formulas / refuse reasons / trace fields are defined in the policy doc"
+
+**Sufficiency self-test:** From `instruction.md` alone (docs covered), state run command, output path, schema, key formulas, and acceptance floors. If you cannot → rewrite before Step 2b PASS.
+
+## Mandatory typography (LLM tells)
+
+**Never in agent-facing instruction prose:**
+
+- Em dashes (`—`) or en dashes (`–`) as punctuation — use comma, period, colon, or parentheses.
+- Emojis and decorative unicode (`•`, `→`, `✓`, box-drawing, dingbats).
+- Smart/curly quotes; use straight `"` and `'`.
+- Roleplay openers ("You are an expert..."), heavy `#####` section stacks, scattered bold on solution values.
+
+Grep before review: `—`, `–`, `You are an expert`, emoji ranges, `Detection Guidance`, `Step 1:`, `live in \`, `defined in \`.
+
+## Common Hard FAIL patterns
+
+- Step-by-step walkthrough with exact parameter values.
+- "Look for / Detection guidance" hint sections.
+- API-doc bullet walls in `instruction.md`.
+- Prescribed function signatures and file layout the agent should derive.
+- Splitting operational goals into environment docs to keep `instruction.md` short (**instruction sufficiency** / length loophole).
+
+See worked anti-examples in `docs/INSTRUCTION_PROMPT_STYLING.md`.

@@ -1,0 +1,5 @@
+The training telemetry reconciler under /app/environment has been publishing lineage reports that do not match /app/environment/docs/reconcile_rules.md. Repair the sources under /app/environment so /app/environment/tools/run_recon.sh --all writes the three reports under /app/out/reports. Hand-writing the report files or editing them after a run is not enough.
+
+Trainer events are /app/environment/data/events.jsonl, checkpoint summaries are /app/environment/data/checkpoints/*.yaml, and dataset and lineage settings are /app/environment/data/config.yaml. The reconciliation rules are in /app/environment/docs/reconcile_rules.md; report members, JSON formatting, and the digest binding are in /app/environment/docs/report_contract.md. The pinned jq and yq packages declared in /app/environment/requirements.txt are preinstalled and are the intended normalization path.
+
+Every lineage in the config has to reconcile on a clean run, and a second run over the same sources has to produce byte-identical reports. The reconciler must work for any corpus that follows the documented event and summary shapes, not just the bundled one.
